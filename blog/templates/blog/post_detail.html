@@ -1,0 +1,169 @@
+{% extends "blog/base.html" %}
+
+{% block content %}
+<article class="post-full">
+
+  {% if object.image %}
+  <div class="post-full-cover mb-0">
+    <img src="{{ object.image.url }}" class="post-full-cover-img" alt="{{ object.title }}">
+  </div>
+  {% else %}
+  <div class="post-full-cover-placeholder mb-0">
+    <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=1200&q=80&fit=crop&crop=top"
+         class="post-full-cover-img" alt="Blog cover" style="opacity:.35;filter:saturate(.5)">
+    <div class="post-full-cover-overlay"></div>
+  </div>
+  {% endif %}
+
+  <header class="post-full-header px-4 pt-4 pb-3">
+    <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+      <img src="{{ object.author.profile.image.url }}" class="post-avatar-lg" alt="{{ object.author.username }}">
+      <div>
+        <a href="{% url 'user-posts' object.author.username %}" class="post-author-link fw-semibold">
+          {{ object.author.username }}
+        </a>
+        <div class="text-muted small mt-1">
+          <i class="bi bi-calendar3 me-1"></i>{{ object.date_posted|date:"F d, Y" }}
+          <span class="ms-2"><i class="bi bi-clock me-1"></i>5 min read</span>
+        </div>
+      </div>
+      {% if user == object.author %}
+      <div class="ms-auto d-flex gap-2">
+        <a href="{% url 'post-update' object.pk %}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a href="{% url 'post-delete' object.pk %}" class="btn btn-sm btn-outline-danger">
+          <i class="bi bi-trash me-1"></i>Delete
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <h1 class="post-full-title">{{ object.title }}</h1>
+
+    {% if object.tags.all %}
+    <div class="post-tags mt-3">
+      {% for tag in object.tags.all %}
+        <a href="{% url 'posts-by-tag' tag.slug %}" class="tag-pill-sm">
+          <i class="bi bi-hash" style="font-size:.65rem"></i>{{ tag.name }}
+        </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </header>
+
+  <div class="post-full-body px-4">
+    {{ object.content|linebreaks }}
+  </div>
+
+  <div class="post-actions px-4 pb-4 mt-2">
+    {% if user.is_authenticated %}
+    <button class="btn btn-action {% if is_liked %}liked{% endif %}" id="likeBtn" data-pk="{{ object.pk }}">
+      <i class="bi {% if is_liked %}bi-heart-fill{% else %}bi-heart{% endif %} me-1"></i>
+      <span id="likeCount">{{ object.total_likes }}</span>
+      <span id="likeLabel">{% if is_liked %}Liked{% else %}Like{% endif %}</span>
+    </button>
+    <button class="btn btn-action {% if is_bookmarked %}bookmarked{% endif %}" id="bookmarkBtn" data-pk="{{ object.pk }}">
+      <i class="bi {% if is_bookmarked %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-1"></i>
+      <span id="bookmarkLabel">{% if is_bookmarked %}Saved{% else %}Save{% endif %}</span>
+    </button>
+    {% else %}
+    <a href="{% url 'login' %}" class="btn btn-action">
+      <i class="bi bi-heart me-1"></i>{{ object.total_likes }} Likes
+    </a>
+    {% endif %}
+    <span class="ms-auto text-muted small">
+      <i class="bi bi-chat me-1"></i>{{ object.total_comments }} comments
+    </span>
+  </div>
+
+</article>
+
+<div class="my-4" style="border-top:1px solid var(--border)"></div>
+
+<!-- COMMENTS -->
+<section class="comments-section">
+  <h5 class="mb-4 d-flex align-items-center gap-2">
+    <i class="bi bi-chat-left-text" style="color:var(--primary)"></i>
+    Comments
+    <span class="badge ms-1" style="background:var(--primary);font-size:.7rem">{{ object.total_comments }}</span>
+  </h5>
+
+  {% if user.is_authenticated %}
+  <div class="comment-form-card mb-4">
+    <div class="d-flex gap-3">
+      <img src="{{ user.profile.image.url }}" class="comment-avatar" alt="{{ user.username }}">
+      <form method="POST" class="flex-grow-1">
+        {% csrf_token %}
+        {{ comment_form }}
+        <div class="mt-2 text-end">
+          <button type="submit" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-send me-1"></i>Post Comment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <div class="alert mb-4" style="background:rgba(194,65,12,.07);border:1px solid rgba(194,65,12,.15);border-radius:var(--radius-sm)">
+    <a href="{% url 'login' %}" style="color:var(--primary);font-weight:600">Login</a>
+    <span style="color:var(--text-muted)"> to leave a comment.</span>
+  </div>
+  {% endif %}
+
+  {% for comment in comments %}
+  <div class="comment-card mb-3">
+    <div class="d-flex gap-3">
+      <img src="{{ comment.author.profile.image.url }}" class="comment-avatar" alt="{{ comment.author.username }}">
+      <div class="flex-grow-1">
+        <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+          <a href="{% url 'user-posts' comment.author.username %}" class="post-author-link fw-semibold">
+            {{ comment.author.username }}
+          </a>
+          <span class="text-muted small">{{ comment.date_posted|date:"M d, Y" }}</span>
+          {% if user == comment.author or user == object.author %}
+          <a href="{% url 'comment-delete' comment.pk %}"
+             class="ms-auto text-danger small"
+             onclick="return confirm('Delete this comment?')">
+            <i class="bi bi-trash"></i>
+          </a>
+          {% endif %}
+        </div>
+        <p class="mb-0" style="color:var(--text);font-size:.95rem">{{ comment.content }}</p>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-muted small">No comments yet — be the first!</p>
+  {% endfor %}
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const getCookie = name => document.cookie.split(';')
+  .find(c => c.trim().startsWith(name + '='))?.split('=')[1];
+
+document.getElementById('likeBtn')?.addEventListener('click', function() {
+  fetch(`/post/${this.dataset.pk}/like/`, {
+    method: 'POST', headers: {'X-CSRFToken': getCookie('csrftoken')}
+  }).then(r => r.json()).then(data => {
+    this.classList.toggle('liked', data.liked);
+    document.getElementById('likeCount').textContent = data.total_likes;
+    document.getElementById('likeLabel').textContent = data.liked ? 'Liked' : 'Like';
+    this.querySelector('i').className = data.liked ? 'bi bi-heart-fill me-1' : 'bi bi-heart me-1';
+  });
+});
+
+document.getElementById('bookmarkBtn')?.addEventListener('click', function() {
+  fetch(`/post/${this.dataset.pk}/bookmark/`, {
+    method: 'POST', headers: {'X-CSRFToken': getCookie('csrftoken')}
+  }).then(r => r.json()).then(data => {
+    this.classList.toggle('bookmarked', data.bookmarked);
+    this.querySelector('i').className = data.bookmarked ? 'bi bi-bookmark-fill me-1' : 'bi bi-bookmark me-1';
+    document.getElementById('bookmarkLabel').textContent = data.bookmarked ? 'Saved' : 'Save';
+  });
+});
+</script>
+{% endblock %}

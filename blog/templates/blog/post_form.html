@@ -1,0 +1,36 @@
+{% extends "blog/base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+<div class="form-page-card">
+  <div class="form-page-header">
+    {% if object %}
+      <i class="bi bi-pencil-square me-2"></i>Edit Post
+    {% else %}
+      <i class="bi bi-plus-circle me-2"></i>Write a New Post
+    {% endif %}
+  </div>
+  <div class="form-page-body">
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form|crispy }}
+      {% if object.image %}
+      <div class="mb-3 mt-2">
+        <p class="small mb-2" style="color:var(--text-muted)">Current cover image:</p>
+        <img src="{{ object.image.url }}" class="img-thumbnail" style="max-height:180px;border-radius:var(--radius-sm)" alt="">
+      </div>
+      {% endif %}
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">
+          {% if object %}
+            <i class="bi bi-save me-1"></i>Update Post
+          {% else %}
+            <i class="bi bi-send me-1"></i>Publish Post
+          {% endif %}
+        </button>
+        <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'blog-home' %}{% endif %}"
+           class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+django
+pillow
+django-crispy-forms
+crispy-bootstrap4
+django-cors-headers
+django-taggit

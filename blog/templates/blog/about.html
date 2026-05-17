@@ -1,0 +1,71 @@
+{% extends "blog/base.html" %}
+{% block content %}
+
+<div class="hero-banner mb-4" style="min-height:220px">
+  <div class="hero-inner" style="align-items:center">
+    <div class="hero-text-col" style="flex:1;padding:2rem 2.5rem">
+      <div class="hero-eyebrow"><i class="bi bi-info-circle me-1"></i>About</div>
+      <h1 class="hero-title" style="font-size:2rem">A modern <em>blogging</em> platform</h1>
+      <p class="hero-sub" style="font-size:.9rem">Built with Django · Open to everyone · Free forever</p>
+    </div>
+  </div>
+</div>
+
+<div class="form-page-card">
+  <div class="form-page-body">
+    <p class="lead mb-4" style="color:var(--text-2)">Write, share, and connect with a global community of curious minds.</p>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="about-feature-card">
+          <i class="bi bi-pencil-square fs-4 mb-2 d-block" style="color:var(--primary)"></i>
+          <h6 class="fw-bold mb-1">Write Posts</h6>
+          <p class="small mb-0" style="color:var(--text-muted)">Create and publish blog posts with cover images and tags</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="about-feature-card">
+          <i class="bi bi-chat-dots fs-4 mb-2 d-block" style="color:var(--primary)"></i>
+          <h6 class="fw-bold mb-1">Comments</h6>
+          <p class="small mb-0" style="color:var(--text-muted)">Engage in meaningful discussions on every post</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="about-feature-card">
+          <i class="bi bi-heart fs-4 mb-2 d-block" style="color:var(--primary)"></i>
+          <h6 class="fw-bold mb-1">Likes & Bookmarks</h6>
+          <p class="small mb-0" style="color:var(--text-muted)">Like posts and save them for later reading</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="about-feature-card">
+          <i class="bi bi-tags fs-4 mb-2 d-block" style="color:var(--primary)"></i>
+          <h6 class="fw-bold mb-1">Tags & Search</h6>
+          <p class="small mb-0" style="color:var(--text-muted)">Organize and discover posts easily by topic</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="about-feature-card">
+          <i class="bi bi-moon-stars fs-4 mb-2 d-block" style="color:var(--primary)"></i>
+          <h6 class="fw-bold mb-1">Dark Mode</h6>
+          <p class="small mb-0" style="color:var(--text-muted)">Easy on the eyes, day and night</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="about-feature-card">
+          <i class="bi bi-phone fs-4 mb-2 d-block" style="color:var(--primary)"></i>
+          <h6 class="fw-bold mb-1">Mobile Friendly</h6>
+          <p class="small mb-0" style="color:var(--text-muted)">Fully responsive on all screen sizes</p>
+        </div>
+      </div>
+    </div>
+    {% if not user.is_authenticated %}
+    <div class="mt-4 text-center">
+      <a href="{% url 'register' %}" class="btn btn-primary me-2">
+        <i class="bi bi-rocket-takeoff me-1"></i>Get Started Free
+      </a>
+      <a href="{% url 'login' %}" class="btn btn-outline-secondary">Login</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

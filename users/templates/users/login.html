@@ -1,0 +1,79 @@
+{% extends "blog/base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+<style>
+  .col-lg-4{display:none!important}
+  .col-lg-8{max-width:100%!important;flex:0 0 100%!important}
+  .auth-wrap{display:flex;border-radius:var(--radius);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.2);max-width:860px;margin:0 auto}
+  .auth-left{width:42%;background:var(--grad-hero);padding:3rem 2rem;color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+  .auth-left::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(249,115,22,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(249,115,22,.07) 1px,transparent 1px);background-size:32px 32px}
+  .auth-left-inner{position:relative;z-index:1}
+  .auth-logo{width:68px;height:68px;border-radius:50%;background:rgba(249,115,22,.2);border:2px solid rgba(249,115,22,.4);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:1.25rem}
+  .auth-left h2{font-family:var(--font-display);font-style:italic;font-size:1.7rem;margin-bottom:.4rem}
+  .auth-left p{opacity:.65;font-size:.88rem;line-height:1.6;margin-bottom:1.5rem}
+  .auth-feat{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+  .auth-feat-icon{width:36px;height:36px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+  .auth-feat strong{font-size:.82rem;display:block}
+  .auth-feat span{font-size:.72rem;opacity:.6}
+  .auth-right{width:58%;background:var(--surface);padding:2.5rem 2.8rem;display:flex;flex-direction:column;justify-content:center}
+  .auth-header{text-align:center;margin-bottom:1.75rem}
+  .auth-header h3{font-family:var(--font-display);font-style:italic;font-size:1.75rem;color:var(--text);margin-bottom:.3rem}
+  .auth-header p{color:var(--text-muted);font-size:.875rem}
+  .auth-submit{width:100%;background:var(--grad1);color:#fff;border:none;padding:.85rem;font-size:.95rem;font-weight:700;border-radius:var(--radius-sm);cursor:pointer;letter-spacing:.02em;transition:all .2s;box-shadow:0 4px 16px rgba(194,65,12,.35)}
+  .auth-submit:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(194,65,12,.4)}
+  .auth-bottom{text-align:center;margin-top:1.25rem;font-size:.85rem;color:var(--text-muted);padding-top:1rem;border-top:1px solid var(--border)}
+  .auth-bottom a{color:var(--primary);font-weight:600}
+  .auth-create{display:block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:.75rem 1rem;border-radius:var(--radius-sm);text-align:center;font-weight:700;font-size:.85rem;margin-top:1.5rem;transition:all .2s}
+  .auth-create:hover{background:rgba(255,255,255,.16);color:#fff}
+  @media(max-width:680px){.auth-wrap{flex-direction:column}.auth-left,.auth-right{width:100%}.auth-left{padding:2rem 1.5rem}.auth-right{padding:2rem 1.5rem}}
+</style>
+
+<div style="padding:2rem 0">
+<div class="auth-wrap">
+  <div class="auth-left">
+    <div class="auth-left-inner">
+      <div class="auth-logo"><i class="bi bi-journal-richtext"></i></div>
+      <h2>Django Blog</h2>
+      <p>Your platform to write, share and connect with curious minds worldwide.</p>
+      <div class="auth-feat">
+        <div class="auth-feat-icon"><i class="bi bi-pencil-square"></i></div>
+        <div><strong>Write Blog Posts</strong><span>Share your thoughts globally</span></div>
+      </div>
+      <div class="auth-feat">
+        <div class="auth-feat-icon"><i class="bi bi-chat-dots"></i></div>
+        <div><strong>Join Discussions</strong><span>Engage with other writers</span></div>
+      </div>
+      <div class="auth-feat">
+        <div class="auth-feat-icon"><i class="bi bi-bookmark-heart"></i></div>
+        <div><strong>Save & Like Posts</strong><span>Build your reading list</span></div>
+      </div>
+      <div class="auth-feat">
+        <div class="auth-feat-icon"><i class="bi bi-moon-stars"></i></div>
+        <div><strong>Dark Mode</strong><span>Easy on the eyes, anytime</span></div>
+      </div>
+      <a href="{% url 'register' %}" class="auth-create">
+        <i class="bi bi-rocket-takeoff me-1"></i>Create Free Account →
+      </a>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-header">
+      <div style="font-size:2.5rem;margin-bottom:.5rem">🔐</div>
+      <h3>Welcome Back!</h3>
+      <p>Login to your Django Blog account</p>
+    </div>
+    <form method="POST">
+      {% csrf_token %}
+      {{ form|crispy }}
+      <div class="text-end mb-3">
+        <a href="{% url 'password_reset' %}" style="font-size:.82rem;color:var(--primary);font-weight:600">Forgot password?</a>
+      </div>
+      <button class="auth-submit" type="submit"><i class="bi bi-box-arrow-in-right me-2"></i>Login to My Account</button>
+    </form>
+    <div class="auth-bottom">
+      New to Django Blog? <a href="{% url 'register' %}">Create an account →</a>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

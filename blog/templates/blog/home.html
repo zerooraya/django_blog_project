@@ -1,0 +1,174 @@
+{% extends "blog/base.html" %}
+
+{% block content %}
+
+{% if not user.is_authenticated %}
+<!-- Enhanced Hero Banner -->
+<div class="hero-banner mb-4">
+  <div class="hero-inner">
+
+    <!-- Text Side -->
+    <div class="hero-text-col">
+      <div class="hero-eyebrow">
+        <i class="bi bi-stars"></i> A space to think &amp; create
+      </div>
+      <h1 class="hero-title">
+        Share your <em>stories</em><br>with the world
+      </h1>
+      <p class="hero-sub">
+        Discover ideas, tutorials, and perspectives from a community of curious minds. Start reading — or start writing.
+      </p>
+      <div class="hero-actions">
+        <a href="{% url 'register' %}" class="hero-btn-primary">
+          <i class="bi bi-rocket-takeoff"></i> Get Started Free
+        </a>
+        <a href="{% url 'login' %}" class="hero-btn-ghost">
+          Sign In
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <span class="hero-stat-num">∞</span>
+          <div class="hero-stat-lbl">Stories</div>
+        </div>
+        <div>
+          <span class="hero-stat-num">Free</span>
+          <div class="hero-stat-lbl">Always</div>
+        </div>
+        <div>
+          <span class="hero-stat-num">Open</span>
+          <div class="hero-stat-lbl">Community</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Side: shows post image if available, otherwise a beautiful Unsplash photo -->
+    <div class="hero-image-col">
+      {% if posts %}
+        {% with posts.0 as featured %}
+          {% if featured.image %}
+            <img src="{{ featured.image.url }}" class="hero-blog-image" alt="Featured post">
+          {% else %}
+            <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800&q=80&fit=crop" class="hero-blog-image" alt="Blogging workspace">
+          {% endif %}
+        {% endwith %}
+      {% else %}
+        <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800&q=80&fit=crop" class="hero-blog-image" alt="Blogging workspace">
+        <svg style="display:none" viewBox="0 0 480 380" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="360" cy="280" r="60" fill="#fbbf24" opacity=".08"/>
+        </svg>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endif %}
+
+{% if posts %}
+
+  <!-- Section label -->
+  <div class="section-label mb-3">
+    <div class="section-label-dot"></div>
+    <span class="section-label-text">Latest Posts</span>
+    <div class="section-label-line"></div>
+  </div>
+
+  {% for post in posts %}
+  <article class="post-card mb-4 {% if forloop.first and post.image %}post-featured{% endif %}">
+
+    {% if post.image %}
+    <div class="post-cover-wrap">
+      <a href="{{ post.get_absolute_url }}">
+        <img src="{{ post.image.url }}" class="post-cover-img" alt="{{ post.title }}">
+      </a>
+      <span class="post-read-time"><i class="bi bi-clock me-1"></i>5 min read</span>
+    </div>
+    {% endif %}
+
+    <div class="post-card-header">
+      <img src="{{ post.author.profile.image.url }}" class="post-avatar" alt="{{ post.author.username }}">
+      <div class="flex-grow-1">
+        <a href="{% url 'user-posts' post.author.username %}" class="post-author-link">
+          {{ post.author.username }}
+        </a>
+        <div class="post-date">
+          <i class="bi bi-clock me-1"></i>{{ post.date_posted|date:"F d, Y" }}
+        </div>
+      </div>
+      {% if user == post.author %}
+      <div class="d-flex gap-1">
+        <a href="{% url 'post-update' post.pk %}" class="btn btn-sm" style="background:rgba(194,65,12,.08);color:var(--primary);border-radius:8px;font-size:.75rem">
+          <i class="bi bi-pencil"></i>
+        </a>
+        <a href="{% url 'post-delete' post.pk %}" class="btn btn-sm" style="background:rgba(220,38,38,.08);color:var(--danger);border-radius:8px;font-size:.75rem">
+          <i class="bi bi-trash"></i>
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="post-card-body">
+      <h2 class="post-title">
+        <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+      </h2>
+      {% if post.tags.all %}
+      <div class="post-tags mb-2">
+        {% for tag in post.tags.all %}
+          <a href="{% url 'posts-by-tag' tag.slug %}" class="tag-pill-sm">
+            <i class="bi bi-hash" style="font-size:.62rem"></i>{{ tag.name }}
+          </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <p class="post-excerpt">{{ post.content|truncatewords:40 }}</p>
+    </div>
+
+    <div class="post-card-footer">
+      <div class="post-stats">
+        <span><i class="bi bi-heart-fill text-danger"></i>{{ post.total_likes }}</span>
+        <span><i class="bi bi-chat-fill" style="color:var(--primary)"></i>{{ post.total_comments }}</span>
+      </div>
+      <a href="{{ post.get_absolute_url }}" class="btn-read-more">
+        Read more <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+  </article>
+  {% endfor %}
+
+  {% if is_paginated %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page=1"><i class="bi bi-chevron-double-left"></i></a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}"><i class="bi bi-chevron-left"></i></a></li>
+      {% endif %}
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+          <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+          <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+        {% endif %}
+      {% endfor %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}"><i class="bi bi-chevron-right"></i></a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}"><i class="bi bi-chevron-double-right"></i></a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+{% else %}
+  <div class="empty-state">
+    <i class="bi bi-journal-x"></i>
+    <h4>No posts yet</h4>
+    <p>Be the first to write something amazing!</p>
+    {% if user.is_authenticated %}
+      <a href="{% url 'post-create' %}" class="btn btn-primary mt-3">
+        <i class="bi bi-plus-circle me-1"></i>Write the first post
+      </a>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

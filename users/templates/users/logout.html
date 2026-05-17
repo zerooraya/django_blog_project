@@ -1,0 +1,24 @@
+{% extends "blog/base.html" %}
+{% block content %}
+<style>
+  .col-lg-4{display:none!important}
+  .col-lg-8{max-width:100%!important;flex:0 0 100%!important}
+</style>
+<div style="min-height:60vh;display:flex;align-items:center;justify-content:center">
+  <div class="form-page-card text-center" style="max-width:440px;width:100%">
+    <div class="form-page-body py-5">
+      <div style="font-size:3.5rem;margin-bottom:1rem">👋</div>
+      <h3 style="font-family:var(--font-display);font-style:italic;margin-bottom:.5rem">You've been logged out</h3>
+      <p style="color:var(--text-muted);margin-bottom:2rem">Thanks for visiting. We hope to see you again soon!</p>
+      <div class="d-flex gap-2 justify-content-center">
+        <a href="{% url 'login' %}" class="btn btn-primary px-4">
+          <i class="bi bi-box-arrow-in-right me-1"></i>Sign In Again
+        </a>
+        <a href="{% url 'blog-home' %}" class="btn btn-outline-secondary px-4">
+          <i class="bi bi-house me-1"></i>Go Home
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

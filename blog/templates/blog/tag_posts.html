@@ -1,0 +1,47 @@
+{% extends "blog/base.html" %}
+{% block content %}
+<div class="mb-4">
+  <div class="section-label">
+    <div class="section-label-dot"></div>
+    <span class="section-label-text">Topic</span>
+    <div class="section-label-line"></div>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <h4 class="mb-0 d-flex align-items-center gap-2">
+      <i class="bi bi-tag" style="color:var(--primary)"></i>
+      <span class="tag-pill" style="font-size:.95rem;padding:.4rem 1rem">{{ tag.name }}</span>
+    </h4>
+    <span style="color:var(--text-muted);font-size:.85rem">{{ posts.paginator.count }} post{{ posts.paginator.count|pluralize }}</span>
+  </div>
+</div>
+{% for post in posts %}
+<article class="post-card mb-4">
+  {% if post.image %}
+  <div class="post-cover-wrap">
+    <a href="{{ post.get_absolute_url }}">
+      <img src="{{ post.image.url }}" class="post-cover-img" alt="">
+    </a>
+  </div>
+  {% endif %}
+  <div class="post-card-header">
+    <img src="{{ post.author.profile.image.url }}" class="post-avatar" alt="">
+    <div class="flex-grow-1">
+      <a href="{% url 'user-posts' post.author.username %}" class="post-author-link">{{ post.author.username }}</a>
+      <div class="post-date"><i class="bi bi-clock me-1"></i>{{ post.date_posted|date:"F d, Y" }}</div>
+    </div>
+  </div>
+  <div class="post-card-body">
+    <h5 class="post-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h5>
+    <p class="post-excerpt">{{ post.content|truncatewords:30 }}</p>
+  </div>
+  <div class="post-card-footer">
+    <div class="post-stats">
+      <span><i class="bi bi-heart-fill text-danger"></i>{{ post.total_likes }}</span>
+    </div>
+    <a href="{{ post.get_absolute_url }}" class="btn-read-more">Read more <i class="bi bi-arrow-right"></i></a>
+  </div>
+</article>
+{% empty %}
+<div class="empty-state"><i class="bi bi-tags"></i><h5>No posts with this tag yet</h5></div>
+{% endfor %}
+{% endblock %}
